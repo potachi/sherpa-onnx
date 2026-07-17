@@ -191,6 +191,16 @@ OfflineTransducerModifiedBeamSearchDecoder::Decode(
     r.tokens = {hyp.ys.begin() + context_size, hyp.ys.end()};
     r.timestamps = std::move(hyp.timestamps);
     r.ys_log_probs = std::move(hyp.ys_probs);
+
+    // fork（feature/nbest-json）追加分: ビーム内の全候補を N-best として保存する
+    // （1位の選択と同じ長さ正規化でソート。スコアは正規化前の合計 log 確率）
+    auto topk = cur[i].GetTopK(max_active_paths_, /*length_norm=*/true);
+    r.nbest_tokens.reserve(topk.size());
+    r.nbest_log_probs.reserve(topk.size());
+    for (const auto &h : topk) {
+      r.nbest_tokens.emplace_back(h.ys.begin() + context_size, h.ys.end());
+      r.nbest_log_probs.push_back(h.TotalLogProb());
+    }
   }
 
   return unsorted_ans;

@@ -55,6 +55,12 @@ struct OfflineRecognitionResult {
   std::vector<float> segment_durations;    // duration of each segment
   std::vector<std::string> segment_texts;  // text of each segment
 
+  // fork（potachi/sherpa-onnx feature/nbest-json）追加分。
+  // N-best 候補（transducer + modified_beam_search のみ・1位を含む降順）。
+  // nbest_texts[i] と nbest_log_probs[i] が対。空なら結果JSONに nbest は出ない
+  std::vector<std::string> nbest_texts;
+  std::vector<float> nbest_log_probs;
+
   std::string AsJsonString() const;
 };
 

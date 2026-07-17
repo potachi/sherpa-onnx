@@ -503,6 +503,23 @@ std::string OfflineRecognitionResult::AsJsonString() const {
     os << "]";
   }
 
+  // fork（potachi/sherpa-onnx feature/nbest-json）追加分:
+  // N-best 候補（transducer + modified_beam_search 時のみ非空）を JSON へ出す。
+  // 公式バイナリとの互換のため、無いときはキー自体を出さない
+  if (!nbest_texts.empty()) {
+    os << ", ";
+    os << "\"nbest\": [";
+    sep = "";
+    for (size_t i = 0; i != nbest_texts.size(); ++i) {
+      float lp = i < nbest_log_probs.size() ? nbest_log_probs[i] : 0.0f;
+      os << sep << "{\"text\": " << std::quoted(nbest_texts[i])
+         << ", \"logProb\": " << std::fixed << std::setprecision(6) << lp
+         << "}";
+      sep = ", ";
+    }
+    os << "]";
+  }
+
   os << "}";
 
   return os.str();

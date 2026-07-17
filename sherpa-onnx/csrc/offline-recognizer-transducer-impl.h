@@ -78,6 +78,22 @@ static OfflineRecognitionResult Convert(
   // Copy token log probabilities (confidence scores)
   r.ys_log_probs = src.ys_log_probs;
 
+  // fork（feature/nbest-json）追加分: N-best 候補をテキスト化して結果へ載せる。
+  // トークン→テキストの変換は上の1位候補と同じ規則（byte BPE 復号まで）を通す
+  r.nbest_texts.reserve(src.nbest_tokens.size());
+  r.nbest_log_probs = src.nbest_log_probs;
+  for (const auto &cand_tokens : src.nbest_tokens) {
+    std::string cand_text;
+    for (auto i : cand_tokens) {
+      cand_text.append(sym_table[i]);
+    }
+    if (sym_table.IsByteBpe()) {
+      cand_text = sym_table.DecodeByteBpe(cand_text);
+    }
+    cand_text = RemoveSpaceBetweenCjk(cand_text);
+    r.nbest_texts.push_back(std::move(cand_text));
+  }
+
   return r;
 }
 

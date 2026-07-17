@@ -27,6 +27,13 @@ struct OfflineTransducerDecoderResult {
 
   /// ys_log_probs[i] contains the log probability (confidence) for tokens[i].
   std::vector<float> ys_log_probs;
+
+  // ここから fork（potachi/sherpa-onnx feature/nbest-json）の追加分。
+  // N-best 候補（modified_beam_search のみ・1位を含む降順）。
+  // nbest_tokens[i] は i 番目候補のトークンID列、
+  // nbest_log_probs[i] はその合計 log 確率（LM スコア込み・長さ正規化前）
+  std::vector<std::vector<int64_t>> nbest_tokens;
+  std::vector<float> nbest_log_probs;
 };
 
 class OfflineTransducerDecoder {
